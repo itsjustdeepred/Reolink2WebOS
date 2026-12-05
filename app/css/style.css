@@ -1,0 +1,104 @@
+/* Reolink2WebOS - designed for a 1920x1080 TV, read from the sofa */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+    width: 1920px; height: 1080px; overflow: hidden;
+    background: #000; color: #e8edf2;
+    font-family: "LG Smart UI", "Museo Sans", "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 28px;
+    -webkit-user-select: none; user-select: none;
+}
+.hidden { display: none !important; }
+.view { position: absolute; inset: 0; }
+button { font: inherit; color: inherit; background: none; border: 0; }
+
+/* ---------- focus ---------- */
+.focusable { outline: none; }
+.focused { box-shadow: 0 0 0 4px #4fc3f7, 0 0 24px rgba(79, 195, 247, .5); }
+
+/* ---------- boot ---------- */
+#v-boot { display: flex; align-items: center; justify-content: center; background: #0d1117; }
+.boot-box { text-align: center; max-width: 1200px; }
+.boot-icon { width: 160px; height: 160px; margin-bottom: 24px; }
+.boot-title { font-size: 64px; font-weight: 600; margin-bottom: 40px; letter-spacing: 1px; }
+.boot-msg { font-size: 36px; margin-bottom: 16px; }
+.boot-hint { font-size: 26px; color: #8b98a5; }
+
+/* ---------- grid ---------- */
+#v-grid { background: #06080b; display: flex; flex-direction: column; }
+.bar { height: 72px; display: flex; align-items: center; gap: 32px; padding: 0 32px; background: #0d1117; }
+.bar-title { font-weight: 600; font-size: 30px; }
+.bar-status { flex: 1; color: #ffb74d; font-size: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar-page { color: #8b98a5; font-size: 24px; }
+.bar-clock { font-size: 30px; font-variant-numeric: tabular-nums; }
+.bar-btn { padding: 8px 22px; border-radius: 10px; background: #1c2430; font-size: 24px; }
+
+.tiles { flex: 1; display: grid; gap: 6px; padding: 6px; min-height: 0; justify-content: center; align-content: center; }
+.tile { position: relative; background: #11161d; overflow: hidden; border-radius: 6px; min-width: 0; min-height: 0; }
+.tile img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.tile.fill img { object-fit: cover; }
+.tile.focused { box-shadow: none; z-index: 1; }
+.tile.focused::after { content: ""; position: absolute; inset: 0; border: 5px solid #4fc3f7; border-radius: 6px; pointer-events: none; }
+.tile .label {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 16px 8px;
+    background: linear-gradient(transparent, rgba(0,0,0,.8));
+    font-size: 24px; display: flex; justify-content: space-between; align-items: flex-end;
+}
+.tile .label .age { color: #8b98a5; font-size: 20px; }
+.tile.nolabels .label .name { display: none; }
+.tile .ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #5c6773; font-size: 24px; }
+.tile.offline img { opacity: .35; filter: grayscale(1); }
+.tile.offline .ph { color: #ef5350; }
+.tile.big { grid-column: span 2; grid-row: span 2; }
+.empty { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; color: #8b98a5; font-size: 32px; }
+
+.hint { height: 44px; display: flex; align-items: center; justify-content: center; color: #5c6773; font-size: 22px; }
+
+/* ---------- player ---------- */
+#v-player { background: #000; }
+#video { width: 100%; height: 100%; object-fit: contain; background: #000; }
+.osd { position: absolute; inset: 0; pointer-events: none; transition: opacity .3s; }
+.osd.dim { opacity: 0; }
+.osd-top, .osd-bottom { position: absolute; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 24px 40px; }
+.osd-top { top: 0; background: linear-gradient(rgba(0,0,0,.75), transparent); }
+.osd-bottom { bottom: 0; background: linear-gradient(transparent, rgba(0,0,0,.75)); flex-direction: column; align-items: flex-start; gap: 8px; }
+.osd-name { font-size: 40px; font-weight: 600; }
+.osd-clock { font-size: 34px; font-variant-numeric: tabular-nums; }
+.osd-info { font-size: 24px; color: #cfd8dc; font-variant-numeric: tabular-nums; }
+.osd-hint { font-size: 22px; color: #8b98a5; }
+.player-msg {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    background: rgba(13,17,23,.88); padding: 24px 40px; border-radius: 14px; font-size: 30px; max-width: 1400px; text-align: center;
+}
+
+/* ---------- settings ---------- */
+#v-settings { background: #0d1117; overflow-y: auto; }
+.settings { width: 1100px; margin: 0 auto; padding: 48px 0 80px; }
+.settings h1 { font-size: 52px; margin-bottom: 24px; }
+.settings h2 { font-size: 28px; color: #8b98a5; text-transform: uppercase; letter-spacing: 2px; margin: 40px 0 14px; }
+.row {
+    display: flex; align-items: center; justify-content: space-between; width: 100%;
+    min-height: 76px; padding: 0 28px; margin-bottom: 10px; border-radius: 12px; background: #161c25; text-align: left;
+}
+.row span { color: #cfd8dc; }
+.row input {
+    width: 560px; height: 56px; padding: 0 18px; font: inherit; color: #e8edf2;
+    background: #0d1117; border: 2px solid #2a3442; border-radius: 8px; outline: none;
+}
+.row input:focus { border-color: #4fc3f7; }
+.row .value { font-weight: 600; }
+.row.option .value::before { content: "◀  "; color: #5c6773; }
+.row.option .value::after { content: "  ▶"; color: #5c6773; }
+.button { justify-content: center; font-weight: 600; cursor: pointer; }
+.button.primary { background: #1565c0; }
+.button.small { width: auto; min-height: 60px; padding: 0 36px; border-radius: 12px; background: #161c25; }
+.row-pair { display: flex; gap: 16px; margin-bottom: 14px; }
+.status-line { min-height: 40px; padding: 6px 28px; color: #8b98a5; }
+.status-line.ok { color: #81c784; }
+.status-line.err { color: #ef5350; }
+.cam-row .check { width: 40px; height: 40px; border-radius: 8px; border: 3px solid #5c6773; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+.cam-row.on .check { background: #1565c0; border-color: #1565c0; }
+.cam-row.on .check::after { content: "✓"; }
+.cam-row .cam-name { flex: 1; margin-left: 24px; }
+.cam-row .cam-state { color: #ef5350; font-size: 22px; }
+.note { color: #8b98a5; padding: 10px 28px; }
+.version { margin-top: 40px; color: #5c6773; font-size: 20px; text-align: center; }

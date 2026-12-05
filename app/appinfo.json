@@ -1,0 +1,15 @@
+{
+    "id": "io.github.itsjustdeepred.reolink2webos",
+    "version": "0.1.0",
+    "vendor": "Reolink2WebOS contributors",
+    "type": "web",
+    "main": "index.html",
+    "title": "Reolink2WebOS",
+    "icon": "icon.png",
+    "largeIcon": "largeIcon.png",
+    "bgColor": "#0d1117",
+    "iconColor": "#1c1f26",
+    "resolution": "1920x1080",
+    "disableBackHistoryAPI": true,
+    "transparent": false
+}

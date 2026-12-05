@@ -1,0 +1,6 @@
+#!/bin/sh
+# Homebrew Channel runs the scripts in /var/lib/webosbrew/init.d at boot (as root).
+# No dot in this file's name: run-parts skips such files.
+R2W=/home/root/reolink2webos/run.sh
+[ -x "$R2W" ] && "$R2W" start
+exit 0

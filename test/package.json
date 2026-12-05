@@ -1,0 +1,7 @@
+{
+  "name": "reolink2webos-tests",
+  "private": true,
+  "description": "End-to-end test: a fake NVR, the bridge, go2rtc and the app in headless Chrome",
+  "scripts": { "test": "node e2e.js" },
+  "devDependencies": { "puppeteer-core": "^24.0.0" }
+}

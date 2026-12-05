@@ -1,0 +1,6 @@
+dist/
+cache/
+test/node_modules/
+test/out/
+*.log
+test/demo/

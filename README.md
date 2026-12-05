@@ -1,0 +1,130 @@
+# Reolink2WebOS
+
+A live viewer for Reolink NVRs on LG webOS TVs. It shows every camera on one screen, opens any of them
+full screen, and works with the arrow keys and OK on the TV remote. It talks to the NVR on your local
+network only. There is no cloud and no account.
+
+Unofficial: this project is not made by, affiliated with or endorsed by Reolink or LG.
+
+**It needs a rooted TV** with [Homebrew Channel](https://github.com/webosbrew/webos-homebrew-channel).
+The video goes through [go2rtc](https://github.com/AlexxIT/go2rtc), which runs on the TV itself, so
+nothing else on the network is involved.
+
+![The grid, with every camera on one screen](docs/screenshots/grid.png)
+
+![One camera full screen](docs/screenshots/full-screen.png)
+
+The screenshots come from the test setup (`test/`): a fake NVR with drawn, made-up camera pictures.
+
+## What it does
+
+- **Grid** of all cameras or the ones you choose. Layout automatic, 1 + 5, 2×2, 3×3, 4×2, 4×3, 4×4 or 1×1,
+  with pages when there are more cameras than cells. The cells are snapshots refreshed in turn, because a
+  TV decodes only one or two videos at a time.
+- **Full screen** live video of any camera, about half a second behind live. Left and right change camera,
+  up and down switch between the high (main) and low (sub) stream.
+- **H.265 and H.264.** The app tries Media Source Extensions first, then the TV's own player (HLS), then
+  the camera's sub stream. Whatever works for a camera is remembered.
+- **Settings on the TV:** NVR address, user and password, which cameras to show, grid, picture fit,
+  names on the grid, sound, language (English, Italiano).
+
+## How it works
+
+![The app, the bridge and go2rtc all run on the TV and talk only to the NVR](docs/how-it-works.svg)
+
+- **bridge** (`bridge/bridge.js`, Node, no dependencies) is the only part that knows the NVR password.
+  It is saved in `config.json` with mode 600. The bridge keeps one logged-in API session over HTTPS and
+  accepts the NVR's self-signed certificate. It spaces its requests at least 700 ms apart, because the NVR
+  answers 502 and drops the session under bursts. A refused login is not retried by itself, since the NVR
+  locks the account after 10 wrong tries. The bridge serves snapshots and the channel list, writes go2rtc's
+  config and keeps go2rtc running.
+- **go2rtc** opens a camera's RTSP stream only while someone watches it, and serves it to the app without
+  transcoding.
+- **app** (`app/`) is plain HTML, CSS and JavaScript, with no build step and no framework.
+
+Only the HTTPS and RTSP ports of the NVR are used. HTTP and RTMP can stay off.
+
+## Install
+
+You need a root shell on the TV: telnet or SSH, turned on in Homebrew Channel. Then run on the TV:
+
+```
+curl -fsSL https://github.com/itsjustdeepred/Reolink2WebOS/releases/latest/download/install.sh \
+  | sh -s https://github.com/itsjustdeepred/Reolink2WebOS/releases/latest/download
+```
+
+The installer takes everything from the latest [release](https://github.com/itsjustdeepred/Reolink2WebOS/releases).
+It does the following:
+- puts the bridge, go2rtc and `run.sh` in `/home/root/reolink2webos`;
+- adds `/var/lib/webosbrew/init.d/reolink2webos`, so the service starts with the TV;
+- installs the app and starts the service.
+
+Running it again updates everything and keeps the saved connection.
+
+Open **Reolink2WebOS** from the launcher. On first start it shows the settings: enter the NVR address
+(HTTPS port 443 and RTSP port 554 unless you changed them), user name and password, then choose
+**Connect**.
+
+![Settings, after connecting](docs/screenshots/settings.png)
+
+### From your own build
+
+To install what you built yourself, you need Node.js and `npm i -g @webos-tools/cli` (for `ares-package`) on a PC:
+
+```
+scripts/build.sh              # dist/: app.ipk, bridge, scripts, go2rtc for arm and arm64
+scripts/serve.sh              # serves dist/ and prints the line to run on the TV
+```
+
+Then on the TV `curl -fsSL http://<pc>:8765/install.sh | sh -s http://<pc>:8765`. If the TV cannot reach the PC
+(different networks), `scripts/serve.sh 8765 user@host` copies `dist/` to a machine on the TV's network and serves
+it from there.
+
+Useful on the TV:
+
+```
+/home/root/reolink2webos/run.sh status|restart|stop
+tail -f /tmp/reolink2webos.log
+curl -s http://127.0.0.1:8130/api/health
+```
+
+## Remote control
+
+| Where | Keys |
+|---|---|
+| Grid | Arrows move, **OK** full screen, **CH+ / CH−** page, **Red** settings, **Back** exit |
+| Full screen | **◀ ▶** or **CH+ / CH−** camera, **▲ ▼** high / low quality, **OK** show or hide the info, **Back** grid |
+| Settings | **▲ ▼** move, **◀ ▶** change an option, **OK** edit a field, tick a camera or press a button |
+
+The Magic Remote pointer works too: point and click.
+
+## Test
+
+`test/e2e.js` runs everything on a PC against a fake NVR. The fake has an HTTPS API with the real one's
+habits (502 on bursts, expiring tokens, account checks) and RTSP cameras generated by ffmpeg, one of them
+in H.265. The test drives the app in headless Chrome with the arrow keys and checks the following:
+- the login flow, and that a wrong password is tried only once;
+- the request spacing and the automatic re-login;
+- playback, the fallbacks and the quality switch;
+- that no stream stays open after leaving the player.
+
+```
+cd test && npm install && node e2e.js      # needs ffmpeg, Google Chrome and openssl
+```
+
+With `R2W_DEMO=<folder>` the fake cameras show the pictures drawn by `python3 test/make-scenes.py <folder>`
+instead of a test pattern. That is how the screenshots above were made.
+
+Reolink2WebOS was tested on an LG OLED TV with webOS 11.2, rooted with Homebrew Channel, connected to a Reolink
+RLN8-410 NVR: the install, the settings, the grid and full screen live video.
+
+## Credits
+
+The idea and several design choices come from
+[Reolink2Samsung](https://github.com/zabique/Reolink2Samsung) (MIT), a viewer for Samsung Tizen TVs.
+Those choices are snapshot tiles, quality that steps down by itself, and arrow-key navigation. The code
+here is new. Live video by [go2rtc](https://github.com/AlexxIT/go2rtc) by AlexxIT (MIT): its unchanged
+binaries are downloaded at build time and attached to each release.
+
+MIT licence, see [LICENSE](LICENSE). "Reolink", "LG" and "webOS" are trademarks of their owners and are
+used here only to say what the app works with.

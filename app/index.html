@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, height=1080, user-scalable=no">
+<title>Reolink2WebOS</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- Shown while the app starts, and when the bridge service is not answering -->
+<section id="v-boot" class="view">
+    <div class="boot-box">
+        <img class="boot-icon" src="largeIcon.png" alt="">
+        <div class="boot-title" data-t="appName"></div>
+        <div class="boot-msg" id="boot-msg"></div>
+        <div class="boot-hint" id="boot-hint"></div>
+    </div>
+</section>
+
+<section id="v-grid" class="view hidden">
+    <header class="bar">
+        <div class="bar-title" data-t="appName"></div>
+        <div class="bar-status" id="grid-status"></div>
+        <div class="bar-page" id="grid-page"></div>
+        <div class="bar-clock" id="grid-clock"></div>
+        <button class="focusable bar-btn" id="btn-settings" data-t="settings"></button>
+    </header>
+    <main class="tiles" id="tiles"></main>
+    <footer class="hint" id="grid-hint"></footer>
+</section>
+
+<section id="v-player" class="view hidden">
+    <video id="video" playsinline muted></video>
+    <div class="osd" id="osd">
+        <div class="osd-top">
+            <div class="osd-name" id="osd-name"></div>
+            <div class="osd-clock" id="osd-clock"></div>
+        </div>
+        <div class="osd-bottom">
+            <div class="osd-info" id="osd-info"></div>
+            <div class="osd-hint" data-t="hintPlayer"></div>
+        </div>
+    </div>
+    <div class="player-msg hidden" id="player-msg"></div>
+</section>
+
+<section id="v-settings" class="view hidden">
+    <div class="settings">
+        <h1 data-t="settings"></h1>
+
+        <h2 data-t="connection"></h2>
+        <label class="row focusable" data-input="host"><span data-t="address"></span><input id="in-host" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="192.168.1.100"></label>
+        <label class="row focusable" data-input="port"><span data-t="httpsPort"></span><input id="in-port" type="text" inputmode="numeric" autocomplete="off" placeholder="443"></label>
+        <label class="row focusable" data-input="rtspPort"><span data-t="rtspPort"></span><input id="in-rtspPort" type="text" inputmode="numeric" autocomplete="off" placeholder="554"></label>
+        <label class="row focusable" data-input="user"><span data-t="user"></span><input id="in-user" type="text" autocomplete="off" spellcheck="false" placeholder="admin"></label>
+        <label class="row focusable" data-input="pass"><span data-t="password"></span><input id="in-pass" type="password" autocomplete="off"></label>
+        <button class="row focusable button primary" id="btn-connect" data-t="connect"></button>
+        <div class="status-line" id="conn-status"></div>
+
+        <h2 data-t="cameras"></h2>
+        <div class="row-pair">
+            <button class="focusable button small" id="btn-all" data-t="all"></button>
+            <button class="focusable button small" id="btn-none" data-t="none"></button>
+        </div>
+        <div id="cam-list"></div>
+
+        <h2 data-t="display"></h2>
+        <div class="row focusable option" data-option="layout"><span data-t="layout"></span><b class="value"></b></div>
+        <div class="row focusable option" data-option="quality"><span data-t="quality"></span><b class="value"></b></div>
+        <div class="row focusable option" data-option="refresh"><span data-t="refresh"></span><b class="value"></b></div>
+        <div class="row focusable option" data-option="fit"><span data-t="fit"></span><b class="value"></b></div>
+        <div class="row focusable option" data-option="labels"><span data-t="labels"></span><b class="value"></b></div>
+        <div class="row focusable option" data-option="audio"><span data-t="audio"></span><b class="value"></b></div>
+        <div class="row focusable option" data-option="lang"><span data-t="language"></span><b class="value"></b></div>
+
+        <button class="row focusable button primary" id="btn-done" data-t="done"></button>
+        <div class="version" id="version"></div>
+    </div>
+</section>
+
+<script src="js/i18n.js"></script>
+<script src="js/live.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
