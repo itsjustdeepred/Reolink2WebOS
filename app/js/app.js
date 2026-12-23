@@ -434,13 +434,15 @@
                 savePrefs();
                 play.mode = 'hls';
                 message(T('fallbackHls'));
-                return setTimeout(startStream, 800);
+                play.retryTimer = setTimeout(startStream, 800);     // cleared on leaving, like a retry
+                return;
             }
             if (kind === 'codec' && q === 'main') {
                 // Only this camera drops to the sub stream; the others keep the chosen quality.
                 play.mainFails[play.ch] = true;
                 message(T('fallbackSub'));
-                return setTimeout(startStream, 800);
+                play.retryTimer = setTimeout(startStream, 800);     // cleared on leaving, like a retry
+                return;
             }
             play.retries += 1;
             var delay = Math.min(30, Math.pow(2, Math.min(play.retries, 5)));
