@@ -47,6 +47,7 @@
         view: 'boot',
         configured: false,
         channels: [],         // [{ ch, name, online }]
+        guessed: false,       // made up from the saved count, because the NVR did not answer
         page: 0,
         focusKey: null
     };
@@ -202,6 +203,7 @@
                 // The NVR is not answering: show the grid anyway with what the bridge knows.
                 return request('GET', '/api/config').then(function (c) {
                     state.channels = [];
+                    state.guessed = true;
                     for (var ch = 0; ch < (c.channelCount || 8); ch++) state.channels.push({ ch: ch, name: 'Camera ' + (ch + 1), online: true });
                     openGrid(T('connectFailed', e.message));
                 });
@@ -216,6 +218,7 @@
     function loadChannels(refresh) {
         return request('GET', '/api/channels' + (refresh ? '?refresh=1' : '')).then(function (r) {
             state.channels = r.channels || [];
+            state.guessed = false;
             return state.channels;
         });
     }
@@ -247,16 +250,24 @@
         $('grid-status').textContent = status || '';
         renderGrid();
         startGrid();
-        // While the NVR was unreachable, keep asking for the real channel list.
-        clearInterval(grid.refreshTimer);
-        if (status) {
-            grid.refreshTimer = setInterval(function () {
-                loadChannels(true).then(function () {
-                    clearInterval(grid.refreshTimer);
-                    if (state.view === 'grid') { $('grid-status').textContent = ''; renderGrid(); startGrid(); }
-                }, function () {});
-            }, 15000);
-        }
+        watchChannels();
+    }
+
+    // Names, and which cameras are on, change while the app stays open; and at start the NVR may not have
+    // answered yet, so the list is a guess: that one is asked again sooner.
+    function watchChannels() {
+        clearTimeout(grid.refreshTimer);
+        grid.refreshTimer = setTimeout(function () {
+            if (state.view !== 'grid' || document.hidden) return watchChannels();
+            var before = JSON.stringify(state.channels);
+            loadChannels(true).then(function () {
+                if (state.view === 'grid' && JSON.stringify(state.channels) !== before) {
+                    $('grid-status').textContent = '';
+                    renderGrid();
+                    startGrid();
+                }
+            }, function () {}).then(watchChannels);
+        }, state.guessed ? 15000 : 60000);
     }
 
     function renderGrid() {
@@ -659,6 +670,7 @@
             state.configured = true;
             state.hasPassword = true;
             state.channels = r.channels || [];
+            state.guessed = false;
             $('in-pass').value = '';
             applyTexts();
             renderCameras();
