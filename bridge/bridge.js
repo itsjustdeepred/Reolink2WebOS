@@ -365,23 +365,30 @@ function startGo2rtc() {
         log('GO2RTC_MISSING', GO2RTC_BIN);
         return;
     }
-    var p = childProcess.spawn(GO2RTC_BIN, ['-config', GO2RTC_CFG], { stdio: ['ignore', 'pipe', 'pipe'] });
-    go2rtc.proc = p;
     go2rtc.startedAt = Date.now();
+    var p;
+    try {
+        p = childProcess.spawn(GO2RTC_BIN, ['-config', GO2RTC_CFG], { stdio: ['ignore', 'pipe', 'pipe'] });
+    } catch (e) { return ended('cannot start: ' + e.message); }
+    go2rtc.proc = p;
     var onLine = function (d) {
         String(d).split('\n').forEach(function (l) { if (l.trim()) log('go2rtc:', l.trim()); });
     };
     p.stdout.on('data', onLine);
     p.stderr.on('data', onLine);
-    p.on('error', function (e) { log('GO2RTC_SPAWN_ERROR', e.message); });
-    p.on('exit', function (code, sig) {
+    p.on('error', function (e) {
+        log('GO2RTC_SPAWN_ERROR', e.message);
+        if (!p.pid) ended('cannot start: ' + e.message);     // no 'exit' follows
+    });
+    p.on('exit', function (code, sig) { ended('exit ' + code + (sig ? ' ' + sig : '')); });
+    function ended(how) {
         go2rtc.proc = null;
-        go2rtc.lastExit = 'exit ' + code + (sig ? ' ' + sig : '');
+        go2rtc.lastExit = how;
         log('GO2RTC_EXIT', go2rtc.lastExit);
         if (go2rtc.stopping) return;
         go2rtc.restarts += 1;
         go2rtc.timer = setTimeout(startGo2rtc, Date.now() - go2rtc.startedAt < 10000 ? 10000 : 2000);
-    });
+    }
     log('GO2RTC_START', GO2RTC_BIN);
 }
 
