@@ -328,9 +328,15 @@ function go2rtcConfig(cfg) {
             streams['ch' + ch + '_sub'] = rtspUrl(cfg, ch, 'sub');
         }
     }
-    // JSON is valid YAML. Only the API is enabled, on loopback.
+    // JSON is valid YAML. Only the API is enabled, on loopback, and of it only what the player opens. Any page
+    // in the TV's browser can reach it too: the rest would hand out the password (/api/config) and run
+    // commands as root (exec sources).
     return JSON.stringify({
-        api: { listen: GO2RTC_API, origin: '*' },
+        app: { modules: ['api', 'ws', 'rtsp', 'mp4', 'hls'] },
+        api: {
+            listen: GO2RTC_API, origin: '*',
+            allow_paths: ['/api/ws', '/api/stream.m3u8', '/api/hls/playlist.m3u8', '/api/hls/init.mp4', '/api/hls/segment.m4s', '/api/hls/segment.ts']
+        },
         rtsp: { listen: '' },
         webrtc: { listen: '' },
         srtp: { listen: '' },

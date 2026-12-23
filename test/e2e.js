@@ -227,16 +227,22 @@ async function main() {
     await press('Escape');
     await until(async function () { return await visibleView() === 'v-grid'; }, 3000, 'back to grid');
     check(await focusedKey() !== null, 'grid has focus after returning');
-    // go2rtc drops a consumer when its WebSocket closes; an HLS session lingers until it times out.
+    // The bridge's go2rtc closes a camera when its last viewer leaves; an HLS session lingers until it times out.
     var open = [];
     try {
         await until(async function () {
-            var streams = await fetch('http://127.0.0.1:' + PORTS.go2rtc + '/api/streams').then(function (r) { return r.json(); });
+            var streams = await fetch('http://127.0.0.1:' + PORTS.camApi + '/api/streams').then(function (r) { return r.json(); });
             open = Object.keys(streams).filter(function (k) { return streams[k] && (streams[k].consumers || []).length; });
             return open.length === 0;
         }, 20000, 'consumers closed');
     } catch (e) {}
     check(open.length === 0, 'no stream left open after leaving the player (' + open.join(', ') + ')');
+
+    var closed = [];
+    for (var api of ['config', 'streams', 'restart', 'log', 'exit']) {
+        closed.push((await fetch('http://127.0.0.1:' + PORTS.go2rtc + '/api/' + api)).status);
+    }
+    check(closed.every(function (s) { return s === 404; }), 'go2rtc answers only what the player needs (' + closed.join(' ') + ')');
 
     console.log('language');
     await press('KeyR');
