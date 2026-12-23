@@ -191,6 +191,13 @@ async function main() {
     await sleep(4000);
     check(nvr.log.filter(function (l) { return l.cmd === 'Login'; }).length === logins + 1, 'the bridge logs in again by itself, once');
 
+    console.log('NVR gone in the middle of a snapshot');
+    nvr.cutNext = true;
+    await until(function () { return !nvr.cutNext; }, 10000, 'a snapshot cut half way');
+    nvr.log = [];
+    await sleep(8000);
+    check(nvr.log.some(function (l) { return l.cmd === 'Snap'; }), 'snapshots go on after it');
+
     console.log('player');
     await goTo('tile:0', 'ArrowLeft');
     await press('Enter');

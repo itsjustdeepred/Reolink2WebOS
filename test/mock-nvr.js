@@ -2,7 +2,8 @@
  * A fake Reolink NVR for the tests: the HTTPS API (Login, GetChannelstatus, Snap, Logout) with a
  * self-signed certificate, and the same bad habits as the real one:
  *   - two requests closer than BURST_MS: HTTP 502 and the token is dropped;
- *   - an expired or unknown token: rspCode -6 "please login first".
+ *   - an expired or unknown token: rspCode -6 "please login first";
+ *   - with cutNext set, the next snapshot stops half way and the connection drops.
  * Records every request so the test can check how the bridge behaves. With R2W_DEMO set to a folder of
  * chN.jpg (test/make-scenes.py), the snapshots are those pictures instead of a test pattern.
  */
@@ -107,6 +108,12 @@ MockNvr.prototype.handle = function (req, res) {
         if (cmd === 'Snap') {
             var ch = parseInt(u.searchParams.get('channel'), 10);
             if (!(ch >= 0 && ch < self.channels.length) || !self.channels[ch].online) return err(-1, 'channel offline');
+            if (self.cutNext) {
+                self.cutNext = false;
+                res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Content-Length': self.snaps[ch].length });
+                res.write(self.snaps[ch].subarray(0, 2000));
+                return setTimeout(function () { req.socket.destroy(); }, 100);
+            }
             res.writeHead(200, { 'Content-Type': 'image/jpeg' });
             return res.end(self.snaps[ch]);
         }

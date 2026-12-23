@@ -143,6 +143,10 @@ Nvr.prototype.raw = function (method, pathAndQuery, json) {
             headers: body ? { 'Content-Type': 'application/json', 'Content-Length': body.length } : {}
         }, function (res) {
             var chunks = [];
+            // Cut half way: older Node calls it the end of the answer, newer Node says nothing more.
+            var cut = function () { var e = new Error('the NVR closed the connection'); e.backoff = true; reject(e); };
+            res.on('aborted', cut);
+            res.on('error', cut);
             res.on('data', function (c) { chunks.push(c); });
             res.on('end', function () {
                 var out = { status: res.statusCode, type: String(res.headers['content-type'] || ''), body: Buffer.concat(chunks) };
