@@ -3,6 +3,7 @@
  * self-signed certificate, and the same bad habits as the real one:
  *   - two requests closer than BURST_MS: HTTP 502 and the token is dropped;
  *   - an expired or unknown token: rspCode -6 "please login first";
+ *   - with noSession set, a login gets rspCode -5 "max session";
  *   - with cutNext set, the next snapshot stops half way and the connection drops.
  * Records every request so the test can check how the bridge behaves. With R2W_DEMO set to a folder of
  * chN.jpg (test/make-scenes.py), the snapshots are those pictures instead of a test pattern.
@@ -91,6 +92,7 @@ MockNvr.prototype.handle = function (req, res) {
         if (cmd === 'Login') {
             var p = {};
             try { p = JSON.parse(body)[0].param.User; } catch (e) {}
+            if (self.noSession) return err(-5, 'max session');
             if (p.userName !== self.user || p.password !== self.pass) return err(-7, 'login failed');
             var t = Math.random().toString(16).slice(2, 14);
             self.tokens[t] = Date.now() + self.leaseSeconds * 1000;

@@ -197,8 +197,14 @@ Nvr.prototype.login = function () {
             return self.token;
         }
         var e = apiError(reply);
-        e.auth = true;
         e.relogin = false;
+        // No word on the password: the NVR is still starting, or has no free session. Worth another try later.
+        if (!reply || !reply.error || /max session/i.test(e.message)) {
+            if (!reply) e.message = 'NVR answered HTTP ' + res.status + ' to the login';
+            e.backoff = true;
+            throw e;
+        }
+        e.auth = true;
         self.state = 'auth_failed';
         self.error = e.message;
         log('NVR_LOGIN_FAILED', self.host, e.message);

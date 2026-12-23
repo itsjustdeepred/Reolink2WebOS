@@ -198,6 +198,15 @@ async function main() {
     await sleep(8000);
     check(nvr.log.some(function (l) { return l.cmd === 'Snap'; }), 'snapshots go on after it');
 
+    console.log('NVR out of sessions for a while');
+    nvr.noSession = true;
+    nvr.tokens = {};
+    await sleep(5000);
+    nvr.noSession = false;
+    nvr.log = [];
+    await sleep(8000);
+    check(nvr.log.some(function (l) { return l.cmd === 'Snap'; }), 'the bridge gets back in by itself');
+
     console.log('player');
     await goTo('tile:0', 'ArrowLeft');
     await press('Enter');
