@@ -1,6 +1,6 @@
 {
     "id": "io.github.itsjustdeepred.reolink2webos",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "vendor": "Reolink2WebOS contributors",
     "type": "web",
     "main": "index.html",

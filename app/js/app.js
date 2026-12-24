@@ -9,7 +9,7 @@
 (function () {
     'use strict';
 
-    var VERSION = '0.1.0';
+    var VERSION = '0.1.1';
     var query = parseQuery(location.search);
     var BRIDGE = 'http://' + (query.bridge || '127.0.0.1:8130');
     var GO2RTC = query.go2rtc || '127.0.0.1:1984';

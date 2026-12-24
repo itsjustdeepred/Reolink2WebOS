@@ -26,7 +26,7 @@ var path = require('path');
 var childProcess = require('child_process');
 var urlMod = require('url');
 
-var VERSION = '0.1.0';
+var VERSION = '0.1.1';
 var DIR = process.env.R2W_DIR || __dirname;
 var CONFIG_FILE = process.env.R2W_CONFIG || path.join(DIR, 'config.json');
 var GO2RTC_BIN = process.env.R2W_GO2RTC || path.join(DIR, 'go2rtc');
